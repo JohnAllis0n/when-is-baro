@@ -158,6 +158,7 @@ export default function Profile(props: Readonly<ProfileProps>) {
               </div>
               <strong>Background:</strong>
               <GroupBox
+                label="Background:"
                 style={{
                   display: "flex",
                   flexDirection: "column",
