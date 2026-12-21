@@ -7,5 +7,7 @@ export function useSettings(): [SettingsData, typeof setSettings] {
     DefaultSettings
   );
 
-  return [settings, setSettings];
+  // Settings saved before a field existed won't have it, so fill gaps from
+  // the defaults (e.g. backgroundIndex for returning visitors).
+  return [{ ...DefaultSettings, ...settings }, setSettings];
 }

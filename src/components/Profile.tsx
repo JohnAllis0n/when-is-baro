@@ -13,6 +13,7 @@ import {
 import { Rnd } from "react-rnd";
 import { useState } from "react";
 import { Themes } from "../data/Themes";
+import { Backgrounds } from "../data/Backgrounds";
 import type { ProfileProps } from "../interfaces/ProfileProps";
 import type { RndState } from "../interfaces/RndState";
 import { IgnoreDrag } from "../data/IgnoreDrag";
@@ -155,6 +156,30 @@ export default function Profile(props: Readonly<ProfileProps>) {
                   )}
                 </GroupBox>
               </div>
+              <strong>Background:</strong>
+              <GroupBox
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  marginTop: "0.5rem",
+                  cursor: "default",
+                }}
+              >
+                {Backgrounds.map((background, index) => (
+                  <Radio
+                    key={background.name}
+                    checked={props.settings.backgroundIndex === index}
+                    onChange={() =>
+                      props.setSettings({
+                        ...props.settings,
+                        backgroundIndex: index,
+                      })
+                    }
+                    value={background.name}
+                    label={background.name}
+                  />
+                ))}
+              </GroupBox>
             </div>
             <div>
               <strong>Theme:</strong>

@@ -13,7 +13,6 @@ import {
 import ms_sans_serif from "react95/dist/fonts/ms_sans_serif.woff2";
 import ms_sans_serif_bold from "react95/dist/fonts/ms_sans_serif_bold.woff2";
 
-import pom from "./assets/pom.jpg";
 import lotusSmallUrl from "./assets/lotusSmall.png";
 
 import Chatbot from "./components/Chatbot";
@@ -21,6 +20,7 @@ import Profile from "./components/Profile";
 import Clock from "./components/Clock";
 
 import { Themes } from "./data/Themes";
+import { Backgrounds } from "./data/Backgrounds";
 import { DefaultSettings } from "./data/SettingsData";
 import { useSettings } from "./hooks/SettingsHook";
 import { useLocale } from "./hooks/LocaleHook";
@@ -83,7 +83,7 @@ const App = () => {
         style={{
           minHeight: "100dvh",
           minWidth: "100dvw",
-          backgroundImage: `url(${pom})`,
+          backgroundImage: `url(${(Backgrounds[settings.backgroundIndex] ?? Backgrounds[DefaultSettings.backgroundIndex]).url})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
