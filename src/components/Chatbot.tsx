@@ -63,7 +63,8 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
     message: string | ReactNode,
     image: string | undefined,
     primary: "red" | "blue",
-    wait?: boolean
+    wait?: boolean,
+    onDone?: () => void
   ) => {
     setMessageLoading(true);
     if (wait) {
@@ -78,6 +79,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
           { name, message, image, primary },
         ]);
         setMessageLoading(false);
+        onDone?.();
       }, randomWait * 1000);
     } else {
       setConversation((prev) => [...prev, { name, message, image, primary }]);
@@ -88,11 +90,20 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
   const addUserMessage = (
     message: string | ReactNode,
     responderName: string,
-    response: string | ReactNode,
+    response: ReactNode | ReactNode[],
     responseImage: string
   ) => {
     addMessage(props.settings.username, message, lotusUrl, "red");
-    addMessage(responderName, response, responseImage, "blue", true);
+    // Several responses are sent one after another, each with its own
+    // "typing" hourglass, so they arrive as separate chat messages.
+    const responses = Array.isArray(response) ? response : [response];
+    const sendResponse = (index: number) => {
+      if (index >= responses.length) return;
+      addMessage(responderName, responses[index], responseImage, "blue", true, () =>
+        sendResponse(index + 1)
+      );
+    };
+    sendResponse(0);
   };
 
   const addBaroBotMessage = () => {
@@ -106,10 +117,19 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
       return;
     }
 
-    let message: ReactNode;
+    // e.g. "2:00 PM GMT+1" — the time plus the viewer's local timezone name.
+    const formatTimeWithZone = (date: Date) =>
+      date.toLocaleTimeString(props.locale, {
+        hour12: true,
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+      });
+
+    let messages: ReactNode[];
 
     if (props.baroData.arrival < new Date()) {
-      message = (
+      messages = [
         <>
           Baro Ki'Teer has arrived at{" "}
           <span
@@ -128,10 +148,10 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
             hour: "numeric",
           })}
           !
-        </>
-      );
+        </>,
+      ];
     } else {
-      message = (
+      messages = [
         <>
           Baro Ki'Teer will arrive at the{" "}
           <span
@@ -141,69 +161,45 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
             }}
           >
             {props.baroData.relay}
-          </span>
-          &nbsp; on the&nbsp;
-          {props.baroData.arrival.toLocaleDateString(props.locale)}
-          &nbsp; and depart&nbsp;
-          {props.baroData.departure.toLocaleDateString(props.locale)}
-          &nbsp;at&nbsp;
-          {props.baroData.departure.toLocaleTimeString(props.locale, {
-            hour12: true,
-            hour: "numeric",
-          })}
-          !
-        </>
-      );
+          </span>{" "}
+          on the {props.baroData.arrival.toLocaleDateString(props.locale)} at{" "}
+          {formatTimeWithZone(props.baroData.arrival)}!
+        </>,
+        <>
+          He will depart{" "}
+          {props.baroData.departure.toLocaleDateString(props.locale)} at{" "}
+          {formatTimeWithZone(props.baroData.departure)}!
+        </>,
+      ];
     }
 
-    let tennoConMessage: ReactNode = "";
+    // The TennoCon relay gets its own message after Baro's, unless it is
+    // switched off or has already left.
+    const now = new Date();
 
-    if (ShowTennoConRelay && TennoConRelay.arrival < new Date()) {
-      tennoConMessage = (
-        <>
-          <br />
-          The {TennoConRelay.relay} is currently active! It will
-          depart on&nbsp;
-          {TennoConRelay.departure.toLocaleDateString(props.locale)} at&nbsp;
-          {TennoConRelay.departure.toLocaleTimeString(props.locale, {
-            hour12: true,
-            hour: "numeric",
-          })}
-          .
-        </>
-      );
-    } else if (ShowTennoConRelay) {
-      tennoConMessage = (
-        <>
-          <br />
-          The {TennoConRelay.relay} will be available from&nbsp;
-          {TennoConRelay.arrival.toLocaleDateString(props.locale)}
-          &nbsp;at&nbsp;
-          {TennoConRelay.arrival.toLocaleTimeString(props.locale, {
-            hour12: true,
-            hour: "numeric",
-          })}
-          &nbsp;until&nbsp;
-          {TennoConRelay.departure.toLocaleDateString(props.locale)}
-          &nbsp;at&nbsp;
-          {TennoConRelay.departure.toLocaleTimeString(props.locale, {
-            hour12: true,
-            hour: "numeric",
-          })}
-          !
-        </>
-      );
+    if (ShowTennoConRelay && TennoConRelay.departure >= now) {
+      if (TennoConRelay.arrival < now) {
+        messages.push(
+          <>
+            The {TennoConRelay.relay} is currently active! It will depart on{" "}
+            {TennoConRelay.departure.toLocaleDateString(props.locale)} at{" "}
+            {formatTimeWithZone(TennoConRelay.departure)}.
+          </>
+        );
+      } else {
+        messages.push(
+          <>
+            The {TennoConRelay.relay} will be available from{" "}
+            {TennoConRelay.arrival.toLocaleDateString(props.locale)} at{" "}
+            {formatTimeWithZone(TennoConRelay.arrival)} until{" "}
+            {TennoConRelay.departure.toLocaleDateString(props.locale)} at{" "}
+            {formatTimeWithZone(TennoConRelay.departure)}!
+          </>
+        );
+      }
     }
 
-    addUserMessage(
-      "WHEN BARO",
-      "Baro Bot",
-      <>
-        {message}
-        {tennoConMessage}
-      </>,
-      ducatsUrl
-    );
+    addUserMessage("WHEN BARO", "Baro Bot", messages, ducatsUrl);
   };
 
   return (
