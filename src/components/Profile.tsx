@@ -175,7 +175,7 @@ export default function Profile(props: Readonly<ProfileProps>) {
                       padding: "0.25rem",
                       cursor: "pointer",
                     }}
-                    id="frame"
+                    className="no-drag"
                   >
                     <Radio
                       checked={props.settings.themeIndex === index}

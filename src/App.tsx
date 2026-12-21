@@ -120,7 +120,7 @@ const App = () => {
               position: "absolute",
               left: 5,
               bottom: 42,
-              padding: "0.313",
+              padding: "0.313rem",
               zIndex: 11,
             }}
           >

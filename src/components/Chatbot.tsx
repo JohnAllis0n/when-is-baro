@@ -11,7 +11,6 @@ import {
 } from "react95";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
-import ducatsUrl from "../assets/ducats.png";
 import lotusUrl from "../assets/lotus.png";
 import type { ChatbotProps } from "../interfaces/ChatbotProps";
 import type { RndState } from "../interfaces/RndState";
@@ -19,6 +18,9 @@ import { WhatElseDidTheyMake } from "./messages/WhatElseDidTheyMake";
 import { WhoMadeThis } from "./messages/WhoMadeThis";
 import { TennoConRelay, ShowTennoConRelay } from "../data/TennoConRelay";
 import { IgnoreDrag } from "../data/IgnoreDrag";
+
+// Served from public/ so the favicon, manifest and chat share one copy.
+const ducatsUrl = `${import.meta.env.BASE_URL}ducats.png`;
 
 export default function Chatbot(props: Readonly<ChatbotProps>) {
   const [rndState, setRndState] = useState<RndState>({
@@ -71,8 +73,10 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
         { name, message: <Hourglass size={17} />, image, primary },
       ]);
       setTimeout(() => {
-        setConversation((prev) => prev.slice(0, -1));
-        setConversation((prev) => [...prev, { name, message, image, primary }]);
+        setConversation((prev) => [
+          ...prev.slice(0, -1),
+          { name, message, image, primary },
+        ]);
         setMessageLoading(false);
       }, randomWait * 1000);
     } else {
@@ -139,7 +143,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
             {props.baroData.relay}
           </span>
           &nbsp; on the&nbsp;
-          {props.baroData.arrival.toLocaleString(props.locale).split(",", 1)}
+          {props.baroData.arrival.toLocaleDateString(props.locale)}
           &nbsp; and depart&nbsp;
           {props.baroData.departure.toLocaleDateString(props.locale)}
           &nbsp;at&nbsp;
@@ -157,7 +161,8 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
     if (ShowTennoConRelay && TennoConRelay.arrival < new Date()) {
       tennoConMessage = (
         <>
-          {message} The {TennoConRelay.relay} is currently active! It will
+          <br />
+          The {TennoConRelay.relay} is currently active! It will
           depart on&nbsp;
           {TennoConRelay.departure.toLocaleDateString(props.locale)} at&nbsp;
           {TennoConRelay.departure.toLocaleTimeString(props.locale, {
@@ -195,7 +200,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
       "Baro Bot",
       <>
         {message}
-        {ShowTennoConRelay && tennoConMessage}
+        {tennoConMessage}
       </>,
       ducatsUrl
     );
@@ -316,7 +321,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
                 padding: "0.625rem",
                 cursor: "default",
               }}
-              id="frame"
+              className="no-drag"
             >
               <div
                 style={{
@@ -398,7 +403,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
                 padding: "0.625rem",
                 cursor: "default",
               }}
-              id="frame"
+              className="no-drag"
             >
               <Button
                 style={{

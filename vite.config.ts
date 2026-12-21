@@ -7,16 +7,8 @@ export default defineConfig({
   base: "./",
   server: {
     warmup: {
-      clientFiles: [
-        "./src/main.tsx",
-        "./src/index.css",
-        "./src/App.tsx",
-        "./src/components/Chatbot.tsx",
-        "./src/components/Profile.tsx",
-        "./src/components/messages/WhoMadeThis.tsx",
-        "./src/components/messages/WhatElseDidTheyMake.tsx",
-        "./src/data/Themes.ts"
-      ],
+      // Imports are pre-transformed from here, so the entry is enough.
+      clientFiles: ["./src/main.tsx"],
     },
   },
 });

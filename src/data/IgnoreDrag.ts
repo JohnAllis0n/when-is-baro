@@ -1,1 +1,1 @@
-export const IgnoreDrag = "img, button, #frame, input, fieldset";
+export const IgnoreDrag = "img, button, .no-drag, input, fieldset";

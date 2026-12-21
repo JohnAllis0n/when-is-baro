@@ -11,14 +11,19 @@ const getBaroData = async (
     setError(undefined);
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached) {
-      const { data, expiry } = JSON.parse(cached);
-      if (data && expiry && new Date(expiry) > new Date()) {
-        setBaroData({
-          relay: data.relay,
-          arrival: new Date(data.arrival),
-          departure: new Date(data.departure),
-        });
-        return;
+      try {
+        const { data, expiry } = JSON.parse(cached);
+        if (data && expiry && new Date(expiry) > new Date()) {
+          setBaroData({
+            relay: data.relay,
+            arrival: new Date(data.arrival),
+            departure: new Date(data.departure),
+          });
+          return;
+        }
+      } catch {
+        // Corrupt cache entry: drop it and fetch fresh data below.
+        localStorage.removeItem(CACHE_KEY);
       }
     }
 
