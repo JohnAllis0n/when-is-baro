@@ -51,6 +51,17 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
   const [messageLoading, setMessageLoading] = useState(false);
   const scrollViewRef = useRef<HTMLDivElement>(null);
 
+  // Pending "typing" timers, cancelled if the window closes mid-reply.
+  const typingTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const timers = typingTimersRef.current;
+    return () => {
+      timers.forEach(clearTimeout);
+      timers.clear();
+    };
+  }, []);
+
   useEffect(() => {
     const scrollView = scrollViewRef.current;
     if (scrollView) {
@@ -73,7 +84,8 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
         ...prev,
         { name, message: <Hourglass size={17} />, image, primary },
       ]);
-      setTimeout(() => {
+      const timerId = setTimeout(() => {
+        typingTimersRef.current.delete(timerId);
         setConversation((prev) => [
           ...prev.slice(0, -1),
           { name, message, image, primary },
@@ -81,6 +93,7 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
         setMessageLoading(false);
         onDone?.();
       }, randomWait * 1000);
+      typingTimersRef.current.add(timerId);
     } else {
       setConversation((prev) => [...prev, { name, message, image, primary }]);
       setMessageLoading(false);
@@ -138,16 +151,11 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
               textDecorationThickness: "auto",
             }}
           >
-            {props.baroData.relay}&nbsp;
-          </span>
-          and will depart&nbsp;
-          {props.baroData.departure.toLocaleDateString(props.locale)}
-          &nbsp;at&nbsp;
-          {props.baroData.departure.toLocaleTimeString(props.locale, {
-            hour12: true,
-            hour: "numeric",
-          })}
-          !
+            {props.baroData.relay}
+          </span>{" "}
+          and will depart{" "}
+          {props.baroData.departure.toLocaleDateString(props.locale)} at{" "}
+          {formatTimeWithZone(props.baroData.departure)}!
         </>,
       ];
     } else {

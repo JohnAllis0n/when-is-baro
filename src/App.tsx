@@ -25,7 +25,7 @@ import { Backgrounds } from "./data/Backgrounds";
 import { DefaultSettings } from "./data/SettingsData";
 import { useSettings } from "./hooks/SettingsHook";
 import { useLocale } from "./hooks/LocaleHook";
-import { useBaro } from "./hooks/BaroHook";
+import { useBaro, MAX_TIMEOUT } from "./hooks/BaroHook";
 
 const GlobalStyles = createGlobalStyle`
   ${styleReset}
@@ -86,8 +86,10 @@ const App = () => {
     ) {
       const now = new Date();
       const arrival = new Date(baroData.arrival);
-      if (arrival > now) {
-        const timeout = arrival.getTime() - now.getTime();
+      const timeout = arrival.getTime() - now.getTime();
+      // Past MAX_TIMEOUT, setTimeout would fire straight away and announce
+      // an arrival that hasn't happened.
+      if (timeout > 0 && timeout <= MAX_TIMEOUT) {
         const timerId = setTimeout(() => {
           new Notification("Baro Ki'Teer has arrived!", {
             body: `Baro is now at the ${baroData.relay}.`,

@@ -3,6 +3,9 @@ import type { BaroData } from "../interfaces/BaroData";
 
 const CACHE_KEY = "baroDataCache";
 
+// setTimeout fires immediately for delays above this (about 24.8 days).
+export const MAX_TIMEOUT = 2 ** 31 - 1;
+
 const getBaroData = async (
   setBaroData: React.Dispatch<React.SetStateAction<BaroData | undefined>>,
   setError: React.Dispatch<React.SetStateAction<string | undefined>>
@@ -66,6 +69,17 @@ export function useBaro() {
   useEffect(() => {
     getBaroData(setBaroData, setError);
   }, []);
+
+  // Fetch the next visit once Baro leaves, so a tab left open doesn't keep
+  // showing a departure time that has already passed. A minute's grace gives
+  // the API time to move on to the next visit.
+  useEffect(() => {
+    if (!baroData) return;
+    const delay = baroData.departure.getTime() - Date.now() + 60_000;
+    if (delay <= 0 || delay > MAX_TIMEOUT) return;
+    const timerId = setTimeout(() => getBaroData(setBaroData, setError), delay);
+    return () => clearTimeout(timerId);
+  }, [baroData]);
 
   return { baroData, error };
 }
