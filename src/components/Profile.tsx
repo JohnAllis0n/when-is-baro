@@ -75,7 +75,8 @@ export default function Profile(props: Readonly<ProfileProps>) {
           y: position.y,
         }));
       }}
-      style={{ zIndex: 1 }}
+      style={{ zIndex: props.active ? 2 : 1 }}
+      onMouseDown={props.onFocus}
       cancel={IgnoreDrag}
     >
       <Window

@@ -229,7 +229,8 @@ export default function Chatbot(props: Readonly<ChatbotProps>) {
           y: position.y,
         }));
       }}
-      style={{ zIndex: 0 }}
+      style={{ zIndex: props.active ? 2 : 1 }}
+      onMouseDown={props.onFocus}
       cancel={IgnoreDrag}
     >
       <Window

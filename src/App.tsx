@@ -18,6 +18,7 @@ import lotusSmallUrl from "./assets/lotusSmall.png";
 import Chatbot from "./components/Chatbot";
 import Profile from "./components/Profile";
 import Clock from "./components/Clock";
+import TaskbarButton from "./components/TaskbarButton";
 
 import { Themes } from "./data/Themes";
 import { Backgrounds } from "./data/Backgrounds";
@@ -45,10 +46,31 @@ const GlobalStyles = createGlobalStyle`
   }
 `;
 
+type WindowId = "chatbot" | "profile";
+
+const ducatsUrl = `${import.meta.env.BASE_URL}ducats.png`;
+
 const App = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showChatbot, setShowChatbot] = useState(true);
   const [showStart, setShowStart] = useState(false);
+  const [focused, setFocused] = useState<WindowId>("chatbot");
+
+  // The window in front: the focused one if it's open, otherwise the other.
+  const isOpen = (id: WindowId) =>
+    id === "chatbot" ? showChatbot : showProfile;
+  const activeWindow: WindowId | undefined = isOpen(focused)
+    ? focused
+    : (["chatbot", "profile"] as const).find(isOpen);
+
+  const openChatbot = () => {
+    setShowChatbot(true);
+    setFocused("chatbot");
+  };
+  const openProfile = () => {
+    setShowProfile(true);
+    setFocused("profile");
+  };
 
   const [settings, setSettings] = useSettings();
 
@@ -69,7 +91,7 @@ const App = () => {
         const timerId = setTimeout(() => {
           new Notification("Baro Ki'Teer has arrived!", {
             body: `Baro is now at the ${baroData.relay}.`,
-            icon: "/ducats.png",
+            icon: ducatsUrl,
           });
         }, timeout);
         return () => clearTimeout(timerId);
@@ -97,6 +119,8 @@ const App = () => {
           {showProfile && (
             <Profile
               setShow={setShowProfile}
+              active={activeWindow === "profile"}
+              onFocus={() => setFocused("profile")}
               settings={settings}
               setSettings={setSettings}
             />
@@ -104,8 +128,10 @@ const App = () => {
           {showChatbot && (
             <Chatbot
               showProfile={showProfile}
-              setShowProfile={setShowProfile}
+              setShowProfile={(show) => (show ? openProfile() : setShowProfile(false))}
               setShow={setShowChatbot}
+              active={activeWindow === "chatbot"}
+              onFocus={() => setFocused("chatbot")}
               settings={settings}
               setSettings={setSettings}
               locale={locale}
@@ -126,7 +152,7 @@ const App = () => {
           >
             <MenuListItem
               onClick={() => {
-                setShowChatbot(true);
+                openChatbot();
                 setShowStart(false);
               }}
               disabled={showChatbot}
@@ -135,7 +161,7 @@ const App = () => {
             </MenuListItem>
             <MenuListItem
               onClick={() => {
-                setShowProfile(true);
+                openProfile();
                 setShowStart(false);
               }}
             >
@@ -155,8 +181,15 @@ const App = () => {
             zIndex: 10,
           }}
         >
-          <Toolbar style={{ justifyContent: "space-between" }}>
-            <div style={{ position: "relative", display: "inline-block" }}>
+          <Toolbar style={{ justifyContent: "space-between", gap: "0.25rem" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "0.25rem",
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <Button
                 style={{ fontWeight: "bold" }}
                 onClick={() => setShowStart(!showStart)}
@@ -169,6 +202,22 @@ const App = () => {
                 />{" "}
                 Start
               </Button>
+              {showChatbot && (
+                <TaskbarButton
+                  label="Baro Bot"
+                  icon={ducatsUrl}
+                  active={activeWindow === "chatbot"}
+                  onClick={() => setFocused("chatbot")}
+                />
+              )}
+              {showProfile && (
+                <TaskbarButton
+                  label="My Profile"
+                  icon={lotusSmallUrl}
+                  active={activeWindow === "profile"}
+                  onClick={() => setFocused("profile")}
+                />
+              )}
             </div>
             <Clock locale={locale} />
           </Toolbar>
