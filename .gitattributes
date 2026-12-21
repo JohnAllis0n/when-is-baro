@@ -1,2 +1,10 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Check out text files with CRLF on every machine, whatever the local
+# core.autocrlf setting. Git still stores them as LF in the repo.
+* text=auto eol=crlf
+
+# Never touch binaries.
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
